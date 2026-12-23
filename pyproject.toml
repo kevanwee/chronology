@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chronology"
-version = "0.1.0"
+version = "0.2.0"
 description = "Litigation chronologies as data: a schema with mandatory pincites, merge across sources, conflict and gap detection, markdown/CSV rendering, and a Claude skill for extraction."
 readme = "README.md"
 license = { text = "MIT" }

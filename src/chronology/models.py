@@ -7,7 +7,7 @@ from enum import StrEnum
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class Precision(StrEnum):
@@ -20,22 +20,24 @@ class Precision(StrEnum):
 _PREC_ORDER = {Precision.DAY: 0, Precision.APPROX: 1, Precision.MONTH: 2, Precision.YEAR: 3}
 
 
-class Source(BaseModel):
+class _Strict(BaseModel):
+    """A misspelt field (`dispute`, `asserted-by`) is an error, not silently dropped."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class Source(_Strict):
     doc: str = Field(description="document title or bundle tab, e.g. 'Email Tan to Lim'")
     pincite: str | None = Field(default=None, description="page/para, e.g. 'p 2' or '[14]'")
     bundle_ref: str | None = Field(default=None, description="bundle page, e.g. 'AB-123'")
     url: str | None = None
 
     def label(self) -> str:
-        parts = [self.doc]
-        if self.bundle_ref:
-            parts.append(self.bundle_ref)
-        elif self.pincite:
-            parts.append(self.pincite)
-        return ", ".join(parts)
+        where = [w for w in (self.pincite, self.bundle_ref) if w] or [self.url]
+        return ", ".join([self.doc, *filter(None, where)])
 
 
-class Entry(BaseModel):
+class Entry(_Strict):
     id: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     date: dt.date
     precision: Precision = Precision.DAY
@@ -54,6 +56,15 @@ class Entry(BaseModel):
     tags: list[str] = Field(default_factory=list)
     notes: str | None = None
 
+    @field_validator("time", mode="before")
+    @classmethod
+    def _unquoted_time(cls, v):
+        """YAML reads an unquoted 16:42 as 16*60+42 and 16:42:10 as seconds. Undo that."""
+        if type(v) is int and v < 24 * 3600:
+            return f"{v // 60:02}:{v % 60:02}" if v < 24 * 60 else (
+                f"{v // 3600:02}:{v // 60 % 60:02}:{v % 60:02}")
+        return v
+
     @model_validator(mode="after")
     def _precision_shape(self) -> Entry:
         if self.precision is Precision.MONTH and self.date.day != 1:
@@ -67,6 +78,15 @@ class Entry(BaseModel):
     def sort_key(self) -> tuple:
         return (self.date, _PREC_ORDER[self.precision], self.time or dt.time.min, self.id)
 
+    def span(self) -> tuple[dt.date, dt.date]:
+        """First and last day the entry's date can mean, given its precision."""
+        if self.precision is Precision.MONTH:
+            nxt = (self.date + dt.timedelta(days=31)).replace(day=1)
+            return self.date, nxt - dt.timedelta(days=1)
+        if self.precision is Precision.YEAR:
+            return self.date, self.date.replace(month=12, day=31)
+        return self.date, self.date
+
     def date_label(self) -> str:
         if self.precision is Precision.DAY:
             s = self.date.strftime("%d %b %Y")
@@ -78,7 +98,7 @@ class Entry(BaseModel):
         return "c. " + self.date.strftime("%d %b %Y")
 
 
-class Chronology(BaseModel):
+class Chronology(_Strict):
     matter: str
     parties: list[str] = Field(default_factory=list)
     entries: list[Entry]

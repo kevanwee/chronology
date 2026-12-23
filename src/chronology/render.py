@@ -12,6 +12,11 @@ def _sources(e: Entry) -> str:
     return "; ".join(s.label() for s in e.sources)
 
 
+def _cell(s: str) -> str:
+    """A line break or a pipe would end the table row and lose the rest of the text."""
+    return "<br>".join(line for line in s.replace("|", "\\|").splitlines() if line.strip())
+
+
 def render_markdown(c: Chronology, *, show_ids: bool = False) -> str:
     c = c.sorted()
     out = [f"# Chronology: {c.matter}", ""]
@@ -23,7 +28,7 @@ def render_markdown(c: Chronology, *, show_ids: bool = False) -> str:
     cols = ["Date", "Event", "Actors", "Source"] + (["Notes"] if with_notes else [])
     out += ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     for e in c.entries:
-        ev = e.event.replace("|", "\\|")
+        ev = e.event
         if e.disputed:
             tag = f": {e.asserted_by}" if e.asserted_by else ""
             ev = f"**[DISPUTED{tag}]** {ev}"
@@ -31,8 +36,8 @@ def render_markdown(c: Chronology, *, show_ids: bool = False) -> str:
             ev += f" `{e.id}`"
         cells = [e.date_label(), ev, ", ".join(e.actors), _sources(e)]
         if with_notes:
-            cells.append((e.notes or "").replace("|", "\\|"))
-        out.append("| " + " | ".join(cells) + " |")
+            cells.append(e.notes or "")
+        out.append("| " + " | ".join(map(_cell, cells)) + " |")
     return "\n".join(out)
 
 

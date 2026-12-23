@@ -1,6 +1,7 @@
 {
   "$defs": {
     "Entry": {
+      "additionalProperties": false,
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
@@ -134,6 +135,7 @@
       "type": "string"
     },
     "Source": {
+      "additionalProperties": false,
       "properties": {
         "doc": {
           "description": "document title or bundle tab, e.g. 'Email Tan to Lim'",
@@ -186,6 +188,7 @@
       "type": "object"
     }
   },
+  "additionalProperties": false,
   "properties": {
     "matter": {
       "title": "Matter",

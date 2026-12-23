@@ -15,6 +15,8 @@ growth. The temptation to add "smart" features here is strong and almost always 
 2. **Merge never reconciles dates.** Two accounts of one event with different dates stay
    as two entries sharing an `event_key`. `conflicts()` surfaces them. Never add a
    "prefer the documentary source" heuristic; that is a judgement for counsel.
+   **Merge never drops anything.** A difference in any field keeps the entries apart, and an id
+   used twice is renamed. `tests/test_nothing_is_lost.py` holds these cases; add to it.
 3. **Precision is explicit and enforced.** Month precision means the 1st; year means
    1 January; `approx` needs a note. Never silently upgrade precision for sorting.
 4. **Renderers are dumb.** They format; they do not filter, summarise, or reorder beyond
@@ -31,7 +33,8 @@ SKILL.md                       extraction skill (repo root is the skill director
 schema/chronology.schema.json  generated
 src/chronology/
   models.py                    Entry / Source / Chronology; precision rules; date_label()
-  merge.py                     union + dedupe (id, or date+normalised event)
+  docx_text.py                 Word file to text with its paragraph numbers, for correct pincites
+  merge.py                     union + dedupe (date, precision and wording agree, nothing clashes)
   analyse.py                   conflicts(), gaps(), lint()
   render.py                    markdown, csv
   cli.py                       argparse; no logic

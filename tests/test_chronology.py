@@ -64,7 +64,8 @@ def test_merge_unions_sources_and_sorts(corr, aff):
     m = merge(corr, aff)
     assert len(m.entries) == 6 + 4 - 1  # msa-signed appears in both
     signed = next(e for e in m.entries if e.id == "msa-signed")
-    assert [s.label() for s in signed.sources] == ["MSA, AB-1", "Lim affidavit (1st), [6]"]
+    assert [s.label() for s in signed.sources] == [
+        "MSA, signature page, AB-1", "Lim affidavit (1st), [6]"]
     assert [e.id for e in m.entries][:3] == ["msa-signed", "verbal-assurance", "po-issued"]
     # month-precision May sorts after 1 Mar and before 14 Jun
     assert m.entries[1].date == date(2024, 5, 1)
