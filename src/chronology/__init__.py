@@ -2,7 +2,7 @@
 
     load_chronology(path)   -> Chronology
     merge(*chronos)         -> Chronology   union, dedupe, sort
-    conflicts(chrono)       -> list[Conflict]   same event_key, different dates
+    conflicts(chrono)       -> list[Conflict]   same event_key, dates or times that disagree
     gaps(chrono, days)      -> list[Gap]
     lint(chrono)            -> list[str]        missing pincites etc.
     render_markdown / render_csv
@@ -29,4 +29,4 @@ __all__ = [
     "render_csv",
 ]
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
