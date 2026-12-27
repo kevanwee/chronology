@@ -192,6 +192,9 @@ def test_text_gives_the_paragraph_numbers_word_shows(tmp_path, capsys):
     num = '<w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr>'
     body = "".join(f"<w:p>{ppr}<w:r><w:t>{text}</w:t></w:r></w:p>" for ppr, text in [
         ("", "I, Lim, affirm:"), (num, "I am a director."), (num, "We signed on 1 March.")])
+    struck = (f"<w:p>{num}".replace("</w:pPr>", '<w:rPr><w:del w:id="9"/></w:rPr></w:pPr>')
+              + "<w:del><w:r><w:delText>Struck.</w:delText></w:r></w:del></w:p>")
+    body = body.replace(f"<w:p>{num}", f"{struck}<w:p>{num}", 1)
     path = tmp_path / "affidavit.docx"
     with zipfile.ZipFile(path, "w") as z:
         z.writestr("word/document.xml", f"<w:document {w}><w:body>{body}</w:body></w:document>")
