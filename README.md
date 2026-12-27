@@ -4,6 +4,8 @@ Litigation chronologies as data. A schema where every entry carries a pincite, m
 across sources that preserves who-said-what, automatic detection of date conflicts and
 evidential gaps, markdown/CSV rendering, and a Claude skill for the extraction step.
 
+Part of [somnoire](https://github.com/kevanwee/somnoire), a stack of skills for legal professionals.
+
 See two accounts of one case merged, step by step: <https://kevanwee.github.io/chronology/>
 
 ```yaml
