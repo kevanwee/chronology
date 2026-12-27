@@ -1,0 +1,10 @@
+{
+  "name": "chronology",
+  "description": "Build, merge and test chronologies with a page or paragraph reference on every entry.",
+  "author": {
+    "name": "Kevan Wee"
+  },
+  "repository": "https://github.com/kevanwee/chronology",
+  "license": "MIT",
+  "skills": "./"
+}
