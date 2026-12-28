@@ -20,7 +20,10 @@ happened.
   possible, still write the YAML and the table, and tell the user the checks were not run.
 - Read Word files with `chronology text <file.docx>`. Affidavits and pleadings are usually numbered
   automatically, so the paragraph numbers are missing if you extract the text any other way, and
-  counting them yourself gives wrong references. Pass on what it says it did not read.
+  counting them yourself gives wrong references. Pass on what it says it did not read. A `WARNING`
+  means the file holds text a reader cannot see on the page: report it first, quoted, and do not
+  enter it as an event without saying so. A `CHECK` about fonts means the page may show other words
+  than the file: tell the user which dates and names to compare in Word.
 - List every document you were given, and say in the report if you could not read one or part of
   one (a scan, an image, an attachment). Do not skip it silently.
 

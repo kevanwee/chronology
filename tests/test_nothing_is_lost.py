@@ -209,6 +209,19 @@ def test_text_gives_the_paragraph_numbers_word_shows(tmp_path, capsys):
     assert "footnotes" in got.err
 
 
+def test_text_warns_about_words_a_reader_cannot_see(tmp_path, capsys):
+    w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+    path = tmp_path / "letter.docx"
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("word/document.xml", f"<w:document {w}><w:body><w:p>"
+                   "<w:r><w:t>We paid. </w:t></w:r>"
+                   "<w:r><w:rPr><w:vanish/></w:rPr><w:t>We were late.</w:t></w:r>"
+                   "</w:p></w:body></w:document>")
+    assert main(["text", str(path)]) == 0
+    assert 'letter.docx: WARNING: Text a reader cannot see on the page (formatted as hidden): ' \
+        '"We were late."' in capsys.readouterr().err
+
+
 def test_text_refuses_what_it_cannot_read(tmp_path, capsys):
     (tmp_path / "a.pdf").write_bytes(b"%PDF")
     (tmp_path / "b.docx").write_bytes(b"not a zip")
